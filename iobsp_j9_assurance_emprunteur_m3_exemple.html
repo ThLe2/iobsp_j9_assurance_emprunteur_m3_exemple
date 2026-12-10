@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Exemple commenté — deux clients, deux réponses opposées</title>
+<style>
+:root{--prune:#8C1E70;--prune-fonce:#5E1349;--prune-clair:#F4E6EE;--accent:#C77BAA;
+ --vert:#283C28;--gris:#3C3C3C;--gris-moyen:#8A7A85;--filet:#E8DCE5;--creme:#FAF6F8;
+ --ok:#2F7A4F;--ko:#B23B3B;--amb:#B5852A;}
+*{box-sizing:border-box}
+body{margin:0;background:var(--creme);color:var(--gris);
+ font-family:"Nunito","Segoe UI",Helvetica,Arial,sans-serif;font-size:16px;line-height:1.62}
+.wrap{max-width:900px;margin:0 auto;padding:0 18px 60px}
+header.bandeau{background:var(--prune-fonce);color:#fff;padding:18px 0;border-bottom:4px solid var(--accent)}
+header.bandeau .wrap{padding-bottom:0}
+.chapitre{font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;color:#EAD3E3}
+.chapitre span{color:var(--accent);margin:0 6px}
+h1{font-family:Georgia,"Times New Roman",serif;font-size:27px;line-height:1.25;margin:8px 0 4px;color:#fff}
+.sous{color:#EAD3E3;font-size:14.5px;margin:0}
+h2{font-family:Georgia,"Times New Roman",serif;font-size:20px;color:var(--prune-fonce);
+ margin:34px 0 0;padding-bottom:8px;border-bottom:2px solid var(--filet)}
+h2 .num{color:var(--accent);margin-right:8px}
+h3{font-size:15px;color:var(--vert);margin:20px 0 8px;letter-spacing:.02em}
+.carte{background:#fff;border:1px solid var(--filet);border-radius:10px;padding:20px 22px;margin:18px 0;
+ box-shadow:0 1px 2px rgba(94,19,73,.05)}
+.enc{background:var(--prune-clair);border-left:5px solid var(--prune);padding:14px 18px;
+ border-radius:0 8px 8px 0;margin:18px 0;font-size:15.2px}
+.enc .t{display:block;font-size:11.5px;letter-spacing:.11em;text-transform:uppercase;
+ font-weight:800;color:var(--prune-fonce);margin-bottom:6px}
+.enc.al{background:#FBF4F4;border-left-color:var(--ko)}.enc.al .t{color:var(--ko)}
+.enc.ci{background:#FCF8F0;border-left-color:var(--amb)}.enc.ci .t{color:#8A6418}
+.situ{background:#FCF9FB;border:1px dashed var(--filet);border-radius:8px;padding:16px 18px;margin:16px 0;font-size:15.2px}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:16px 0}
+.duo>div{background:#fff;border:1px solid var(--filet);border-radius:9px;padding:15px 17px;font-size:14.8px}
+.duo .h{font-weight:800;color:var(--prune-fonce);margin-bottom:7px;font-size:14.5px}
+.tri{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:16px 0}
+.tri>div{background:#fff;border:1px solid var(--filet);border-radius:9px;padding:14px 15px;font-size:14.3px}
+.quad{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0}
+.quad>div{background:#fff;border:1px solid var(--filet);border-radius:9px;padding:12px 13px;font-size:13.6px}
+.quad .h{font-weight:800;color:var(--prune-fonce);margin-bottom:6px;font-size:13px;
+ text-transform:uppercase;letter-spacing:.04em}
+.tri .h{font-weight:800;color:var(--prune-fonce);margin-bottom:6px;font-size:13.5px;
+ text-transform:uppercase;letter-spacing:.05em}
+table{width:100%;border-collapse:collapse;margin:14px 0;font-size:14.8px;background:#fff}
+th,td{border:1px solid var(--filet);padding:9px 12px;text-align:left}
+thead th{background:var(--prune-clair);color:var(--prune-fonce);font-size:13.5px}
+tbody th{font-weight:600;color:var(--gris)}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.tot td,tr.tot th{background:#FBF3F8;font-weight:800;color:var(--prune-fonce)}
+.dl{display:inline-flex;align-items:center;gap:9px;background:var(--prune);color:#fff;text-decoration:none;
+ padding:11px 20px;border-radius:8px;font-weight:700;font-size:15px;margin:20px 0 4px}
+.dl:hover{background:var(--prune-fonce)}
+ol.q{padding-left:0;list-style:none;counter-reset:q}
+ol.q>li{margin:16px 0;padding-left:38px;position:relative}
+ol.q>li::before{counter-increment:q;content:counter(q);position:absolute;left:0;top:1px;
+ width:26px;height:26px;border-radius:50%;background:var(--prune-clair);color:var(--prune-fonce);
+ font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:center}
+b,strong{color:var(--vert)}
+footer{text-align:center;font-size:12.5px;color:var(--gris-moyen);padding:26px 18px 12px;
+ border-top:1px solid var(--filet);margin-top:44px}
+@media(max-width:860px){.quad{grid-template-columns:1fr 1fr}}
+@media(max-width:640px){.duo,.tri,.quad{grid-template-columns:1fr}h1{font-size:22px}}
+@media print{body{background:#fff}.dl{display:none}header.bandeau{background:#5E1349 !important;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style></head>
+<body>
+<header class="bandeau"><div class="wrap">
+ <div class="chapitre">IOBSP Niveau 2 · Journée 9 <span>/</span> Les assurances emprunteurs — Module 3</div><h1>Exemple commenté — deux clients, deux réponses opposées</h1><p class="sous">Pourquoi la délégation n'est pas toujours la bonne réponse</p>
+</div></header>
+<div class="wrap">
+
+<div class="carte">
+<div class="enc"><span class="t">LA SITUATION</span>Deux clients vous consultent le même jour. Tous deux empruntent 250 000 € sur 20 ans au taux nominal de 3,25 %, pour leur résidence principale. Tous deux ont reçu la proposition d&#x27;assurance de leur banque et vous demandent s&#x27;ils doivent chercher ailleurs. Mme Aubry, 31 ans, cadre dans une société de services, non-fumeuse, aucun antécédent de santé. M. Rossi, 52 ans, artisan couvreur, fumeur, avec un antécédent de santé déclaré au questionnaire. La question paraît identique. La réponse sera opposée. Clients et taux fictifs. Les taux retenus sont des taux de démonstration.</div>
+<p>Premier dossier — Mme Aubry</p>
+</div>
+<h2>Un profil que la mutualisation dessert</h2>
+<div class="carte">
+<p>Sa banque lui propose son contrat de groupe à 0,34 % du capital initial. Ce taux correspond à la tranche d&#x27;âge à laquelle elle appartient : il ne tient compte ni de son excellent état de santé, ni de son statut de non-fumeuse, ni de son métier sans exposition particulière. Autrement dit : elle paie pour le risque des autres. Un assureur individuel, qui la tarife pour elle-même, lui propose 0,11 % du capital restant dû. Coût sur 20 ans</p>
+<table><thead><tr>
+<th>Mme Aubry — les deux propositions</th><th>Coût sur 20 ans</th><th>Commentaire</th>
+</tr></thead><tbody>
+<tr><td>Contrat de groupe — 0,34 % du capital initial</td><td>17 000 €</td><td>Prime constante de 850 €/an</td></tr>
+<tr><td>Contrat individuel — 0,11 % du capital restant dû</td><td>3 182 €</td><td>Prime dégressive</td></tr>
+<tr><td><b>ÉCONOMIE</b></td><td>13 818 €</td><td>soit 81 %</td></tr>
+</tbody></table>
+<div class="enc"><span class="t">DEUX EFFETS SE CUMULENT ICI</span>① <b>LE TAUX</b> : la tarification individuelle récompense son profil favorable. ② <b>L&#x27;ASSIETTE</b> : la prime dégressive réduit encore le coût sur la seconde moitié du prêt. Pour ce dossier, la délégation ne se discute pas — sous réserve de vérifier les garanties.</div>
+</div>
+<h2>Second dossier — M. Rossi</h2>
+<h2>Un profil que la mutualisation protège</h2>
+<div class="carte">
+<p>Sa banque lui propose son contrat de groupe à 0,52 % du capital initial — le tarif de sa tranche d&#x27;âge, sans majoration liée à son métier, à son antécédent ni à son statut de fumeur. Un assureur individuel, qui l&#x27;examine au cas par cas, lui applique une surprime et propose 1,10 % du capital restant dû. Coût sur 20 ans</p>
+<table><thead><tr>
+<th>Second dossier — M. Rossi</th><th>Coût sur 20 ans</th><th>Commentaire</th>
+</tr></thead><tbody>
+<tr><td>Contrat de groupe — 0,52 % du capital initial</td><td>26 000 €</td><td>Prime constante de 1 300 €/an</td></tr>
+<tr><td>Contrat individuel — 1,10 % du capital restant dû</td><td>31 822 €</td><td>Prime dégressive, mais taux majoré</td></tr>
+<tr><td><b>LE CONTRAT DE GROUPE EST MOINS CHER DE</b></td><td>5 822 €</td><td></td></tr>
+</tbody></table>
+<div class="enc"><span class="t">ICI, LA MUTUALISATION JOUE EN SA FAVEUR</span>Son tarif est celui de sa tranche d&#x27;âge, sans que son métier ni son antécédent ne le majorent. Une tarification individuelle, elle, en tient compte — et le surcoût du taux l&#x27;emporte sur l&#x27;avantage de l&#x27;assiette dégressive.</div>
+</div>
+<h2>Le point de bascule — l&#x27;enseignement du dossier</h2>
+<h2>À partir de quel taux l&#x27;individuel cesse-t-il d&#x27;être intéressant ?</h2>
+<div class="carte">
+<p>Le calcul mérite d&#x27;être fait, car il est contre-intuitif. Reprenons le dossier de M. Rossi, avec son contrat de groupe à 26 000 €, et faisons varier le taux individuel.</p>
+<table><thead><tr>
+<th>Contrat individuel, sur capital restant dû</th>
+<th>Coût sur 20 ans</th>
+<th>Verdict</th>
+</tr></thead><tbody>
+<tr><td>0,68 %</td><td>19 672 €</td><td>L&#x27;individuel gagne — malgré un taux supérieur</td></tr>
+<tr><td>0,90 %</td><td>26 036 €</td><td>Équilibre : le point de bascule</td></tr>
+<tr><td>1,10 %</td><td>31 822 €</td><td>Le contrat de groupe gagne</td></tr>
+</tbody></table>
+<div class="enc"><span class="t">CE QUE CETTE LIGNE DÉMONTRE</span>À 0,68 % sur capital restant dû, l&#x27;individuel reste moins cher qu&#x27;un contrat de groupe à 0,52 % du capital initial — alors même que son taux affiché est supérieur de 31 %.</div>
+<p><b>L&#x27;ASSIETTE PEUT COMPENSER UN TAUX PLUS ÉLEVÉ</b>. C&#x27;est exactement pour cela qu&#x27;on ne compare jamais des taux : on compare des coûts totaux.</p>
+</div>
+<h2>Ce que vous dites à chacun</h2>
+<h2>Le même raisonnement, deux conclusions</h2>
+<div class="carte">
+<p>À Mme Aubry — « Le contrat de votre banque vous applique le tarif moyen de votre tranche d&#x27;âge. Votre profil est favorable : un assureur qui vous tarife pour vous-même vous coûtera beaucoup moins cher. Sur la durée, l&#x27;écart est de 13 800 €. Nous allons chercher, en vérifiant que les garanties se valent. »</p>
+<p>À M. Rossi — « Ici, c&#x27;est l&#x27;inverse. Le contrat de votre banque ne tient pas compte de votre métier ni de votre antécédent : il vous applique le tarif de votre tranche d&#x27;âge. Un assureur individuel en tiendrait compte et vous coûterait 5 800 € de plus. La mutualisation vous protège. Nous pouvons quand même faire chiffrer, mais je ne vous garantis rien. »</p>
+<div class="enc"><span class="t">LA RÈGLE D&#x27;ORIENTATION — ET SA LIMITE</span>Plus le profil est <b>FAVORABLE</b>, plus la délégation est intéressante. Plus le profil est <b>DÉGRADÉ</b>, plus le contrat de groupe protège. Mais ce n&#x27;est qu&#x27;une orientation. Le point de bascule montre qu&#x27;un profil moyennement dégradé peut encore gagner à la délégation grâce à l&#x27;assiette. Elle ne dispense donc jamais de faire chiffrer.</div>
+</div>
+<h2>Ce que ce dossier démontre</h2>
+<div class="carte">
+<table><thead><tr>
+<th>L&#x27;erreur courante</th>
+<th>Ce qu&#x27;il faut faire</th>
+</tr></thead><tbody>
+<tr><td>Recommander systématiquement la délégation</td><td>Elle avantage les profils favorables — pas tous les clients</td></tr>
+<tr><td>Comparer les taux affichés</td><td>Comparer les <b>COÛTS TOTAUX</b> : à 0,68 % contre 0,52 %, l&#x27;assiette renverse le classement</td></tr>
+<tr><td>Ne pas vérifier l&#x27;assiette</td><td>La demander systématiquement : capital initial ou capital restant dû ?</td></tr>
+<tr><td>Négliger les garanties</td><td>Un coût plus bas ne vaut rien si la couverture est moindre (module 2)</td></tr>
+</tbody></table>
+<div class="enc"><span class="t">LE FIL DU MODULE</span>Le contrat de groupe <b>MUTUALISE</b>. Le contrat individuel <b>TARIFE AU CAS PAR CAS</b>. L&#x27;un protège les profils dégradés, l&#x27;autre récompense les profils favorables.</div>
+<p>Et par-dessus cela, l&#x27;assiette de calcul — capital initial ou capital restant dû — peut à elle seule renverser une comparaison. La question à poser n&#x27;est donc jamais « quel est votre taux ? » mais « quel est le coût total sur toute la durée du prêt ? »</p>
+<p>Sources vérifiées le 10 décembre 2026 : contrat de groupe et mutualisation, contrat individuel et délégation, assiettes de calcul de la prime, d&#x27;après des sources professionnelles concordantes. Renvois au module 1 (le TAEG), au module 2 (les garanties) et au module 4 (le droit de choisir et de changer d&#x27;assurance). Arrêté du 18 juillet 2022, annexe A, section A.4. Les calculs ont été effectués et vérifiés en interne, avec un recalcul annuel de la prime sur capital restant dû, pour un prêt de 250 000 € sur 240 mois à 3,25 %. <b>RÉSERVES</b> : les taux retenus sont des taux de démonstration et ne reflètent pas des tarifs de marché — la tarification est l&#x27;objet du module 6 ; l&#x27;association « groupe = capital initial » et « individuel = capital restant dû » est une tendance de marché et non une règle, l&#x27;assiette devant se vérifier au cas par cas ; les modalités de recalcul sur capital restant dû varient selon les contrats. Clients et montants fictifs.</p>
+</div>
+<footer>TMK Performances - N° Siret : 49841924100027 - Code NAF : 8559A</footer>
+</div></body></html>
